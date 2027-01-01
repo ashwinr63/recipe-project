@@ -1,0 +1,9 @@
+{
+  "name": "food-prep",
+  "private": true,
+  "description": "Static recipe site for Food Prep, deployable to Netlify.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "python3 -m http.server 4173"
+  }
+}

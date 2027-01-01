@@ -1,3 +1,6 @@
 .DS_Store
 .vscode
 solved.*
+.netlify
+dist
+node_modules
