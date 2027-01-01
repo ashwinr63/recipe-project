@@ -229,6 +229,8 @@ h3 {
   font-family: var(--font-display);
   line-height: 1.15;
   margin: 0 0 0.7rem;
+  text-wrap: balance;
+  hyphens: manual;
 }
 
 h1 {
@@ -448,6 +450,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  max-width: 100%;
 }
 
 .chip {
@@ -490,6 +493,11 @@ h2 {
 
 .detail-hero img {
   aspect-ratio: 4 / 3;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: cover;
+  object-position: center;
   box-shadow: var(--shadow);
 }
 
@@ -734,6 +742,11 @@ blockquote {
   .recipe-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .detail-hero img {
+    aspect-ratio: 16 / 9;
+    max-height: 320px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -777,6 +790,26 @@ blockquote {
 
   .hero {
     padding-top: 1.4rem;
+  }
+
+  .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    padding-bottom: 0.35rem;
+  }
+
+  .chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .detail-hero img {
+    aspect-ratio: 16 / 10;
+    max-height: 240px;
   }
 }
 

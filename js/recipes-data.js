@@ -1,14 +1,14 @@
 window.FOOD_PREP_RECIPES = [
   {
     id: "no-knead-baguettes",
-    title: "No-Knead Baguettes",
+    title: "No\u2011Knead Baguettes",
     eyebrow: "Baking",
     summary:
       "Three fluffy baguettes made with a simple folding technique instead of labor-intensive kneading.",
     description:
-      "This is the original Food Prep bake: a wet dough, a few folds, and a hot oven. The crust shatters, the crumb stays open, and the whole loaf is built around time rather than muscle.",
+      "A wet dough, a few folds, and a hot oven. The crust shatters, the crumb stays open, and the whole loaf is built around time rather than muscle.",
     story:
-      "A good baguette does not need a stand mixer or an afternoon of kneading. Mix the dough until it looks shaggy, then fold it a few times so the gluten can organize itself. Rest between folds, shape gently, and bake until the crust is deep gold. The schedule below is the same one from the original recipe page, rewritten so you can actually cook from it.",
+      "A good baguette does not need a stand mixer or an afternoon of kneading. Mix the dough until it looks shaggy, then fold it a few times so the gluten can organize itself. Rest between folds, shape gently, and bake until the crust is deep gold. Follow the schedule below and the loaves will be ready for dinner.",
     quote: {
       text: "Poetry is an act of Peace. Peace goes into the making of a poem as flour goes into the making of the bread.",
       cite: "Pablo Neruda",
@@ -83,9 +83,9 @@ window.FOOD_PREP_RECIPES = [
           src: "img/baked-baguettes-960w.jpg",
           srcset:
             "img/baked-baguettes-480w.jpg 480w, img/baked-baguettes-960w.jpg 960w, img/baked-baguettes-1920w.jpg 1920w",
-          alt: "Stacked slices of baked baguette showing crust and crumb",
+          alt: "Fresh baguettes cooling on a wooden board",
         },
-        caption: "Delicious cut and stacked baguettes.",
+        caption: "Bake until the crust is deep gold, then cool before slicing.",
       },
     ],
     schedule: [
@@ -113,7 +113,7 @@ window.FOOD_PREP_RECIPES = [
     summary:
       "A crisp baguette packed with cheese, leaves, tomatoes, and a sharp mustard dressing.",
     description:
-      "Use a leftover loaf from the no-knead bake, or any baguette with a crackly crust. The filling is simple on purpose so the bread stays the star.",
+      "Use a leftover loaf from the no\u2011knead bake, or any baguette with a crackly crust. The filling is simple on purpose so the bread stays the star.",
     story:
       "A sandwich is the fastest way to turn yesterday's baguette into lunch. Split the loaf, swipe on mustard, and layer cheese and vegetables so every bite has crunch.",
     tags: ["lunch", "sandwich", "quick"],
@@ -170,7 +170,7 @@ window.FOOD_PREP_RECIPES = [
     summary:
       "Torn baguette, two cheeses, and a handful of blossoms for a board that takes ten minutes.",
     description:
-      "This is a no-cook plate built around the same bread as the original bake. Choose one firm cheese and one soft cheese, then let people tear the loaf at the table.",
+      "This is a no-cook plate built around the same baguette dough. Choose one firm cheese and one soft cheese, then let people tear the loaf at the table.",
     story:
       "A board is less about cooking and more about contrast: crackly crust, creamy cheese, and something fresh on the side. It is the easiest recipe on the site and still feels like hosting.",
     tags: ["sharing", "appetizer", "quick"],
@@ -225,7 +225,7 @@ window.FOOD_PREP_RECIPES = [
     summary:
       "A split baguette brushed with garlic butter and baked until the edges turn crisp.",
     description:
-      "This is the weeknight version of the original loaf: start with a baked baguette, add garlic butter, and return it to the oven just long enough to toast.",
+      "This is the weeknight version of the baguette bake: start with a baked loaf, add garlic butter, and return it to the oven just long enough to toast.",
     story:
       "Garlic bread should taste like bread first. Use real butter, fresh garlic, and a hot oven so the cut faces crisp while the middle stays tender.",
     tags: ["side", "baking", "quick"],
@@ -241,7 +241,7 @@ window.FOOD_PREP_RECIPES = [
       src: "img/baked-baguettes-960w.jpg",
       srcset:
         "img/baked-baguettes-480w.jpg 480w, img/baked-baguettes-960w.jpg 960w, img/baked-baguettes-1920w.jpg 1920w",
-      alt: "Stacked slices of crusty baguette ready for garlic butter",
+      alt: "Fresh baguettes on a wooden board, ready for garlic butter",
     },
     ingredients: [
       { amount: 1, unit: "", name: "baguette" },
@@ -267,7 +267,7 @@ window.FOOD_PREP_RECIPES = [
           src: "img/baked-baguettes-960w.jpg",
           srcset:
             "img/baked-baguettes-480w.jpg 480w, img/baked-baguettes-960w.jpg 960w, img/baked-baguettes-1920w.jpg 1920w",
-          alt: "Toasted baguette slices stacked on a board",
+          alt: "Baguettes ready to split and fill with garlic butter",
         },
         caption: "Serve while the crust still crackles.",
       },
@@ -282,7 +282,7 @@ window.FOOD_PREP_RECIPES = [
     description:
       "If you want baguette flavor without a same-day schedule, mix this dough at night and bake the next day. The long rest builds flavor and makes shaping easier.",
     story:
-      "The original recipe is a same-day bake. This version keeps the same pantry ingredients and trades afternoon folds for an overnight rest in the fridge.",
+      "The baguette recipe is a same-day bake. This version keeps the same pantry ingredients and trades afternoon folds for an overnight rest in the fridge.",
     tags: ["bread", "baking", "vegetarian", "make-ahead"],
     featured: false,
     skill: "Medium",
@@ -293,10 +293,10 @@ window.FOOD_PREP_RECIPES = [
     restMinutes: 720,
     calories: 980,
     image: {
-      src: "img/proofing-960w.jpg",
+      src: "img/folding-dough-960w.jpg",
       srcset:
-        "img/proofing-480w.jpg 480w, img/proofing-960w.jpg 960w, img/proofing-1920w.jpg 1920w",
-      alt: "Proofed dough on a floured wooden table",
+        "img/folding-dough-480w.jpg 480w, img/folding-dough-960w.jpg 960w, img/folding-dough-1920w.jpg 1920w",
+      alt: "Hands folding bread dough on a floured wooden board",
     },
     ingredients: [
       { amount: 500, unit: "g", name: "bread flour" },
@@ -316,7 +316,7 @@ window.FOOD_PREP_RECIPES = [
             "img/ingredients-480w.jpg 480w, img/ingredients-960w.jpg 960w, img/ingredients-1920w.jpg 1920w",
           alt: "Flour, yeast, salt, and water measured for bread dough",
         },
-        caption: "The same pantry ingredients as the original baguettes.",
+        caption: "Flour, water, salt, and yeast, measured and ready to mix.",
       },
       {
         title: "Fold once, then chill",
@@ -348,9 +348,9 @@ window.FOOD_PREP_RECIPES = [
     summary:
       "Cool the loaves, wrap them in paper, and send them home with whoever came to dinner.",
     description:
-      "This is less a new bake and more the last step of the original recipe: two baguettes, wrapped and ready to share. A little paper and twine turns leftovers into a gift.",
+      "Cool the loaves, wrap them in paper, and send them home with whoever came to dinner. A little paper and twine turns extra bread into a gift.",
     story:
-      "The original result photo is two wrapped loaves on a dark tray. If you bake three baguettes, keep one for dinner and wrap the others while they are fully cool so the crust stays crisp.",
+      "If you bake three baguettes, keep one for dinner and wrap the others once they are fully cool so the crust stays crisp.",
     tags: ["bread", "sharing", "make-ahead"],
     featured: false,
     skill: "Easy",

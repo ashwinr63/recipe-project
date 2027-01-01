@@ -39,8 +39,10 @@
       recipe.ingredients.map((item) => item.name).join(" "),
     ]
       .join(" ")
-      .toLowerCase();
-    const queryOk = !query || haystack.includes(query);
+      .toLowerCase()
+      .replace(/[\u2010-\u2015]/g, "-");
+    const normalizedQuery = query.replace(/[\u2010-\u2015]/g, "-");
+    const queryOk = !normalizedQuery || haystack.includes(normalizedQuery);
     const tagOk = tag === "all" || recipe.tags.includes(tag);
     return queryOk && tagOk;
   }
