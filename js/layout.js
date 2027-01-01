@@ -1,24 +1,24 @@
 (function () {
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.querySelector(".site-nav");
-  if (!toggle || !nav) return;
+  if (toggle && nav) {
+    const setOpen = (open) => {
+      nav.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
 
-  const setOpen = (open) => {
-    nav.classList.toggle("is-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-  };
+    toggle.addEventListener("click", () => {
+      setOpen(!nav.classList.contains("is-open"));
+    });
 
-  toggle.addEventListener("click", () => {
-    setOpen(!nav.classList.contains("is-open"));
-  });
+    nav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
 
-  nav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => setOpen(false));
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setOpen(false);
-  });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setOpen(false);
+    });
+  }
 })();
 
 window.FoodPrep = window.FoodPrep || {};
@@ -44,14 +44,6 @@ window.FoodPrep.queryParam = function queryParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 };
 
-window.FoodPrep.escapeHtml = function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-};
-
 window.FoodPrep.formatAmount = function formatAmount(amount, scale) {
   if (amount == null) return "";
   const value = amount * scale;
@@ -71,23 +63,113 @@ window.FoodPrep.ingredientLabel = function ingredientLabel(item, scale) {
   return [amount, item.unit, name].filter(Boolean).join(" ");
 };
 
-window.FoodPrep.cardMarkup = function cardMarkup(recipe) {
+window.FoodPrep.el = function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    Object.entries(attrs).forEach(([key, value]) => {
+      if (value == null || value === false) return;
+      if (key === "className") {
+        node.className = value;
+        return;
+      }
+      if (key === "text") {
+        node.textContent = value;
+        return;
+      }
+      if (key === "dataset" && typeof value === "object") {
+        Object.entries(value).forEach(([dataKey, dataValue]) => {
+          node.dataset[dataKey] = String(dataValue);
+        });
+        return;
+      }
+      if (value === true) {
+        node.setAttribute(key, "");
+        return;
+      }
+      node.setAttribute(key, String(value));
+    });
+  }
+  const list = children == null ? [] : Array.isArray(children) ? children : [children];
+  list.forEach((child) => {
+    if (child == null || child === false) return;
+    node.append(child.nodeType ? child : document.createTextNode(String(child)));
+  });
+  return node;
+};
+
+window.FoodPrep.safeAssetUrl = function safeAssetUrl(url) {
+  const value = String(url || "").trim();
+  if (!value || value.includes(":") || value.startsWith("//") || value.includes("..")) {
+    return "";
+  }
+  return value;
+};
+
+window.FoodPrep.safeSrcset = function safeSrcset(srcset) {
+  const value = String(srcset || "").trim();
+  if (!value) return "";
+  const parts = value.split(",").map((part) => part.trim()).filter(Boolean);
+  const safe = parts.every((part) => {
+    const [url] = part.split(/\s+/);
+    return Boolean(window.FoodPrep.safeAssetUrl(url));
+  });
+  return safe ? value : "";
+};
+
+window.FoodPrep.imageEl = function imageEl(image, extra) {
+  if (!image) return null;
+  const src = window.FoodPrep.safeAssetUrl(image.src);
+  if (!src) return null;
+  const attrs = {
+    src,
+    alt: image.alt || "",
+    ...(extra || {}),
+  };
+  const srcset = window.FoodPrep.safeSrcset(image.srcset);
+  if (srcset) attrs.srcset = srcset;
+  return window.FoodPrep.el("img", attrs);
+};
+
+window.FoodPrep.recipeHref = function recipeHref(id, page) {
+  return `${page}?id=${encodeURIComponent(id)}`;
+};
+
+window.FoodPrep.cardElement = function cardElement(recipe) {
   const total = window.FoodPrep.totalMinutes(recipe);
-  return `
-    <a class="recipe-card" href="recipe.html?id=${encodeURIComponent(recipe.id)}">
-      <div class="card-media">
-        <img src="${recipe.image.src}" srcset="${recipe.image.srcset}" sizes="(max-width: 760px) 100vw, 33vw" alt="${window.FoodPrep.escapeHtml(recipe.image.alt)}" width="960" height="720" loading="lazy">
-      </div>
-      <div class="card-body">
-        <p class="eyebrow">${window.FoodPrep.escapeHtml(recipe.eyebrow)}</p>
-        <h3>${window.FoodPrep.escapeHtml(recipe.title)}</h3>
-        <p>${window.FoodPrep.escapeHtml(recipe.summary)}</p>
-        <div class="card-meta">
-          <span class="meta-pill">${window.FoodPrep.formatMinutes(total)}</span>
-          <span class="meta-pill">${recipe.servings} ${window.FoodPrep.escapeHtml(recipe.servingLabel)}</span>
-          <span class="meta-pill">${window.FoodPrep.escapeHtml(recipe.skill)}</span>
-        </div>
-      </div>
-    </a>
-  `;
+  const media = window.FoodPrep.el("div", { className: "card-media" }, [
+    window.FoodPrep.imageEl(recipe.image, {
+      sizes: "(max-width: 760px) 100vw, 33vw",
+      width: "960",
+      height: "720",
+      loading: "lazy",
+    }),
+  ]);
+  const body = window.FoodPrep.el("div", { className: "card-body" }, [
+    window.FoodPrep.el("p", { className: "eyebrow", text: recipe.eyebrow }),
+    window.FoodPrep.el("h3", { text: recipe.title }),
+    window.FoodPrep.el("p", { text: recipe.summary }),
+    window.FoodPrep.el("div", { className: "card-meta" }, [
+      window.FoodPrep.el("span", {
+        className: "meta-pill",
+        text: window.FoodPrep.formatMinutes(total),
+      }),
+      window.FoodPrep.el("span", {
+        className: "meta-pill",
+        text: `${recipe.servings} ${recipe.servingLabel}`,
+      }),
+      window.FoodPrep.el("span", { className: "meta-pill", text: recipe.skill }),
+    ]),
+  ]);
+  return window.FoodPrep.el(
+    "a",
+    {
+      className: "recipe-card",
+      href: window.FoodPrep.recipeHref(recipe.id, "recipe.html"),
+    },
+    [media, body]
+  );
+};
+
+window.FoodPrep.replaceChildren = function replaceChildren(node, children) {
+  node.replaceChildren(...(children || []).filter(Boolean));
 };

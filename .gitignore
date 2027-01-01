@@ -4,3 +4,7 @@ solved.*
 .netlify
 dist
 node_modules
+*.map
+.env
+.env.*
+CNAME

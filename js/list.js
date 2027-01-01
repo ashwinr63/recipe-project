@@ -12,14 +12,23 @@
   let activeTag = params.get("tag") || "all";
   search.value = params.get("q") || "";
 
-  chips.innerHTML = [`<button class="chip" type="button" data-tag="all">All</button>`]
-    .concat(
-      tags.map(
-        (tag) =>
-          `<button class="chip" type="button" data-tag="${window.FoodPrep.escapeHtml(tag)}">${window.FoodPrep.escapeHtml(tag)}</button>`
-      )
-    )
-    .join("");
+  const chipButtons = [
+    window.FoodPrep.el("button", {
+      className: "chip",
+      type: "button",
+      text: "All",
+      dataset: { tag: "all" },
+    }),
+    ...tags.map((tag) =>
+      window.FoodPrep.el("button", {
+        className: "chip",
+        type: "button",
+        text: tag,
+        dataset: { tag },
+      })
+    ),
+  ];
+  window.FoodPrep.replaceChildren(chips, chipButtons);
 
   function matches(recipe, query, tag) {
     const haystack = [
@@ -50,7 +59,10 @@
     chips.querySelectorAll(".chip").forEach((chip) => {
       chip.setAttribute("aria-pressed", String(chip.dataset.tag === activeTag));
     });
-    grid.innerHTML = visible.map(window.FoodPrep.cardMarkup).join("");
+    window.FoodPrep.replaceChildren(
+      grid,
+      visible.map((recipe) => window.FoodPrep.cardElement(recipe))
+    );
     count.textContent = `${visible.length} recipe${visible.length === 1 ? "" : "s"}`;
     empty.hidden = visible.length > 0;
     grid.hidden = visible.length === 0;
