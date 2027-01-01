@@ -4,39 +4,73 @@
 
   const recipe = window.FoodPrep.getRecipe(window.FoodPrep.queryParam("id"));
   if (!recipe) {
-    root.innerHTML = `<p>Recipe not found. <a href="recipes.html">Back to recipes</a></p>`;
+    window.FoodPrep.replaceChildren(root, [
+      window.FoodPrep.el("p", {}, [
+        "Recipe not found. ",
+        window.FoodPrep.el("a", { href: "recipes.html", text: "Back to recipes" }),
+      ]),
+    ]);
     return;
   }
 
   document.title = `Print · ${recipe.title}`;
   const total = window.FoodPrep.totalMinutes(recipe);
-  root.innerHTML = `
-    <div class="print-actions">
-      <button class="btn btn-primary" type="button" data-print>Print</button>
-      <a class="btn btn-ghost" href="recipe.html?id=${encodeURIComponent(recipe.id)}">Back to recipe</a>
-    </div>
-    <h1>${window.FoodPrep.escapeHtml(recipe.title)}</h1>
-    <p>${window.FoodPrep.escapeHtml(recipe.summary)}</p>
-    <p><strong>Prep</strong> ${window.FoodPrep.formatMinutes(recipe.prepMinutes)} · <strong>Cook</strong> ${window.FoodPrep.formatMinutes(recipe.cookMinutes)} · <strong>Total</strong> ${window.FoodPrep.formatMinutes(total)} · <strong>Serves</strong> ${recipe.servings} ${window.FoodPrep.escapeHtml(recipe.servingLabel)}</p>
-    <h2>Ingredients</h2>
-    <ul>
-      ${recipe.ingredients
-        .map((item) => {
-          return `<li>${window.FoodPrep.escapeHtml(window.FoodPrep.ingredientLabel(item, 1))}</li>`;
-        })
-        .join("")}
-    </ul>
-    <h2>Equipment</h2>
-    <ul>
-      ${recipe.equipment.map((item) => `<li>${window.FoodPrep.escapeHtml(item)}</li>`).join("")}
-    </ul>
-    <h2>Method</h2>
-    <ol>
-      ${recipe.steps
-        .map((step) => `<li><strong>${window.FoodPrep.escapeHtml(step.title)}.</strong> ${window.FoodPrep.escapeHtml(step.body)}</li>`)
-        .join("")}
-    </ol>
-  `;
+  const printButton = window.FoodPrep.el("button", {
+    className: "btn btn-primary",
+    type: "button",
+    dataset: { print: "" },
+    text: "Print",
+  });
 
-  root.querySelector("[data-print]")?.addEventListener("click", () => window.print());
+  window.FoodPrep.replaceChildren(root, [
+    window.FoodPrep.el("div", { className: "print-actions" }, [
+      printButton,
+      window.FoodPrep.el("a", {
+        className: "btn btn-ghost",
+        href: window.FoodPrep.recipeHref(recipe.id, "recipe.html"),
+        text: "Back to recipe",
+      }),
+    ]),
+    window.FoodPrep.el("h1", { text: recipe.title }),
+    window.FoodPrep.el("p", { text: recipe.summary }),
+    window.FoodPrep.el("p", {}, [
+      window.FoodPrep.el("strong", { text: "Prep" }),
+      ` ${window.FoodPrep.formatMinutes(recipe.prepMinutes)} · `,
+      window.FoodPrep.el("strong", { text: "Cook" }),
+      ` ${window.FoodPrep.formatMinutes(recipe.cookMinutes)} · `,
+      window.FoodPrep.el("strong", { text: "Total" }),
+      ` ${window.FoodPrep.formatMinutes(total)} · `,
+      window.FoodPrep.el("strong", { text: "Serves" }),
+      ` ${recipe.servings} ${recipe.servingLabel}`,
+    ]),
+    window.FoodPrep.el("h2", { text: "Ingredients" }),
+    window.FoodPrep.el(
+      "ul",
+      {},
+      recipe.ingredients.map((item) =>
+        window.FoodPrep.el("li", {
+          text: window.FoodPrep.ingredientLabel(item, 1),
+        })
+      )
+    ),
+    window.FoodPrep.el("h2", { text: "Equipment" }),
+    window.FoodPrep.el(
+      "ul",
+      {},
+      recipe.equipment.map((item) => window.FoodPrep.el("li", { text: item }))
+    ),
+    window.FoodPrep.el("h2", { text: "Method" }),
+    window.FoodPrep.el(
+      "ol",
+      {},
+      recipe.steps.map((step) =>
+        window.FoodPrep.el("li", {}, [
+          window.FoodPrep.el("strong", { text: `${step.title}.` }),
+          ` ${step.body}`,
+        ])
+      )
+    ),
+  ]);
+
+  printButton.addEventListener("click", () => window.print());
 })();

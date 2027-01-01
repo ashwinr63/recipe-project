@@ -4,13 +4,19 @@
 
   const recipe = window.FoodPrep.getRecipe(window.FoodPrep.queryParam("id"));
   if (!recipe) {
-    root.innerHTML = `
-      <section class="not-found wrap">
-        <h1>Recipe not found</h1>
-        <p>That recipe is not in the Food Prep collection.</p>
-        <p><a class="btn btn-primary" href="recipes.html">Browse recipes</a></p>
-      </section>
-    `;
+    window.FoodPrep.replaceChildren(root, [
+      window.FoodPrep.el("section", { className: "not-found wrap" }, [
+        window.FoodPrep.el("h1", { text: "Recipe not found" }),
+        window.FoodPrep.el("p", { text: "That recipe is not in the Food Prep collection." }),
+        window.FoodPrep.el("p", {}, [
+          window.FoodPrep.el("a", {
+            className: "btn btn-primary",
+            href: "recipes.html",
+            text: "Browse recipes",
+          }),
+        ]),
+      ]),
+    ]);
     document.title = "Recipe not found · Food Prep";
     return;
   }
@@ -18,126 +24,196 @@
   document.title = `${recipe.title} · Food Prep`;
   const storageKey = `food-prep-checked:${recipe.id}`;
   let servings = recipe.servings;
-  let checked = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+  let checked = new Set();
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (Array.isArray(stored)) {
+      checked = new Set(stored.map(Number).filter((value) => Number.isInteger(value)));
+    }
+  } catch {
+    checked = new Set();
+  }
 
-  function ingredientText(item, scale) {
-    return window.FoodPrep.ingredientLabel(item, scale);
+  function metaPill(text) {
+    return window.FoodPrep.el("span", { className: "meta-pill", text });
   }
 
   function render() {
     const scale = servings / recipe.servings;
     const total = window.FoodPrep.totalMinutes(recipe);
-    root.innerHTML = `
-      <article>
-        <section class="detail-hero wrap">
-          <img src="${recipe.image.src}" srcset="${recipe.image.srcset}" sizes="(max-width: 960px) 100vw, 50vw" alt="${window.FoodPrep.escapeHtml(recipe.image.alt)}" width="960" height="720">
-          <div>
-            <p class="eyebrow">${window.FoodPrep.escapeHtml(recipe.eyebrow)}</p>
-            <h1>${window.FoodPrep.escapeHtml(recipe.title)}</h1>
-            <p class="lede">${window.FoodPrep.escapeHtml(recipe.description)}</p>
-            <div class="detail-meta">
-              <span class="meta-pill">Prep ${window.FoodPrep.formatMinutes(recipe.prepMinutes)}</span>
-              <span class="meta-pill">Cook ${window.FoodPrep.formatMinutes(recipe.cookMinutes)}</span>
-              <span class="meta-pill">Total ${window.FoodPrep.formatMinutes(total)}</span>
-              <span class="meta-pill">${window.FoodPrep.escapeHtml(recipe.skill)}</span>
-            </div>
-            <div class="detail-actions">
-              <a class="btn btn-primary" href="print.html?id=${encodeURIComponent(recipe.id)}">Print recipe</a>
-              <a class="btn btn-ghost" href="recipes.html">All recipes</a>
-            </div>
-          </div>
-        </section>
-        <section class="detail-layout wrap">
-          <aside class="panel">
-            <h2>Ingredients</h2>
-            <div class="servings-control">
-              <button type="button" data-servings="-1" aria-label="Decrease servings">−</button>
-              <strong data-servings-label>${servings} ${window.FoodPrep.escapeHtml(recipe.servingLabel)}</strong>
-              <button type="button" data-servings="1" aria-label="Increase servings">+</button>
-            </div>
-            <ul class="ingredient-list">
-              ${recipe.ingredients
-                .map((item, index) => {
-                  const id = `ingredient-${index}`;
-                  const isChecked = checked.has(index);
-                  return `
-                    <li class="ingredient-item${isChecked ? " is-checked" : ""}">
-                      <input id="${id}" type="checkbox" data-ingredient="${index}" ${isChecked ? "checked" : ""}>
-                      <label for="${id}"><span>${window.FoodPrep.escapeHtml(ingredientText(item, scale))}</span></label>
-                    </li>
-                  `;
-                })
-                .join("")}
-            </ul>
-            <h3>Equipment</h3>
-            <ul class="equipment-list">
-              ${recipe.equipment.map((item) => `<li>${window.FoodPrep.escapeHtml(item)}</li>`).join("")}
-            </ul>
-          </aside>
-          <div>
-            <section class="panel">
-              <h2>Story</h2>
-              <p>${window.FoodPrep.escapeHtml(recipe.story)}</p>
-              ${
-                recipe.quote
-                  ? `<blockquote><p>${window.FoodPrep.escapeHtml(recipe.quote.text)}</p><footer>— ${window.FoodPrep.escapeHtml(recipe.quote.cite)}</footer></blockquote>`
-                  : ""
-              }
-            </section>
-            <section style="margin-top:1.2rem">
-              <h2>Method</h2>
-              <ol class="step-list">
-                ${recipe.steps
-                  .map(
-                    (step) => `
-                      <li class="step-card">
-                        <h3>${window.FoodPrep.escapeHtml(step.title)}</h3>
-                        <p>${window.FoodPrep.escapeHtml(step.body)}</p>
-                        ${
-                          step.image
-                            ? `<img src="${step.image.src}" srcset="${step.image.srcset}" sizes="(max-width: 960px) 100vw, 60vw" alt="${window.FoodPrep.escapeHtml(step.image.alt)}" loading="lazy">`
-                            : ""
-                        }
-                        ${step.caption ? `<p class="caption">${window.FoodPrep.escapeHtml(step.caption)}</p>` : ""}
-                      </li>
-                    `
-                  )
-                  .join("")}
-              </ol>
-            </section>
-            ${
-              recipe.schedule
-                ? `<section class="panel" style="margin-top:1.2rem">
-                    <h2>Schedule</h2>
-                    <table class="schedule-table">
-                      <thead>
-                        <tr><th>Start</th><th>Duration</th><th>Task</th></tr>
-                      </thead>
-                      <tbody>
-                        ${recipe.schedule
-                          .map(
-                            (row) =>
-                              `<tr><td>${row.start}</td><td>${row.duration}</td><td>${window.FoodPrep.escapeHtml(row.task)}</td></tr>`
-                          )
-                          .join("")}
-                      </tbody>
-                    </table>
-                  </section>`
-                : ""
-            }
-            ${
-              recipe.result
-                ? `<section class="result-block">
-                    <h2>Result</h2>
-                    <img src="${recipe.result.image.src}" srcset="${recipe.result.image.srcset}" sizes="(max-width: 960px) 100vw, 60vw" alt="${window.FoodPrep.escapeHtml(recipe.result.image.alt)}" loading="lazy">
-                    <p class="caption">${window.FoodPrep.escapeHtml(recipe.result.caption)}</p>
-                  </section>`
-                : ""
-            }
-          </div>
-        </section>
-      </article>
-    `;
+
+    const hero = window.FoodPrep.el("section", { className: "detail-hero wrap" }, [
+      window.FoodPrep.imageEl(recipe.image, {
+        sizes: "(max-width: 960px) 100vw, 50vw",
+        width: "960",
+        height: "720",
+      }),
+      window.FoodPrep.el("div", {}, [
+        window.FoodPrep.el("p", { className: "eyebrow", text: recipe.eyebrow }),
+        window.FoodPrep.el("h1", { text: recipe.title }),
+        window.FoodPrep.el("p", { className: "lede", text: recipe.description }),
+        window.FoodPrep.el("div", { className: "detail-meta" }, [
+          metaPill(`Prep ${window.FoodPrep.formatMinutes(recipe.prepMinutes)}`),
+          metaPill(`Cook ${window.FoodPrep.formatMinutes(recipe.cookMinutes)}`),
+          metaPill(`Total ${window.FoodPrep.formatMinutes(total)}`),
+          metaPill(recipe.skill),
+        ]),
+        window.FoodPrep.el("div", { className: "detail-actions" }, [
+          window.FoodPrep.el("a", {
+            className: "btn btn-primary",
+            href: window.FoodPrep.recipeHref(recipe.id, "print.html"),
+            text: "Print recipe",
+          }),
+          window.FoodPrep.el("a", {
+            className: "btn btn-ghost",
+            href: "recipes.html",
+            text: "All recipes",
+          }),
+        ]),
+      ]),
+    ]);
+
+    const ingredientItems = recipe.ingredients.map((item, index) => {
+      const id = `ingredient-${index}`;
+      const isChecked = checked.has(index);
+      return window.FoodPrep.el(
+        "li",
+        { className: `ingredient-item${isChecked ? " is-checked" : ""}` },
+        [
+          window.FoodPrep.el("input", {
+            id,
+            type: "checkbox",
+            dataset: { ingredient: String(index) },
+            checked: isChecked,
+          }),
+          window.FoodPrep.el("label", { for: id }, [
+            window.FoodPrep.el("span", {
+              text: window.FoodPrep.ingredientLabel(item, scale),
+            }),
+          ]),
+        ]
+      );
+    });
+
+    const aside = window.FoodPrep.el("aside", { className: "panel" }, [
+      window.FoodPrep.el("h2", { text: "Ingredients" }),
+      window.FoodPrep.el("div", { className: "servings-control" }, [
+        window.FoodPrep.el("button", {
+          type: "button",
+          dataset: { servings: "-1" },
+          "aria-label": "Decrease servings",
+          text: "−",
+        }),
+        window.FoodPrep.el("strong", {
+          dataset: { servingsLabel: "" },
+          text: `${servings} ${recipe.servingLabel}`,
+        }),
+        window.FoodPrep.el("button", {
+          type: "button",
+          dataset: { servings: "1" },
+          "aria-label": "Increase servings",
+          text: "+",
+        }),
+      ]),
+      window.FoodPrep.el("ul", { className: "ingredient-list" }, ingredientItems),
+      window.FoodPrep.el("h3", { text: "Equipment" }),
+      window.FoodPrep.el(
+        "ul",
+        { className: "equipment-list" },
+        recipe.equipment.map((item) => window.FoodPrep.el("li", { text: item }))
+      ),
+    ]);
+
+    const storyChildren = [
+      window.FoodPrep.el("h2", { text: "Story" }),
+      window.FoodPrep.el("p", { text: recipe.story }),
+    ];
+    if (recipe.quote) {
+      storyChildren.push(
+        window.FoodPrep.el("blockquote", {}, [
+          window.FoodPrep.el("p", { text: recipe.quote.text }),
+          window.FoodPrep.el("footer", { text: `— ${recipe.quote.cite}` }),
+        ])
+      );
+    }
+
+    const steps = recipe.steps.map((step) => {
+      const children = [
+        window.FoodPrep.el("h3", { text: step.title }),
+        window.FoodPrep.el("p", { text: step.body }),
+      ];
+      if (step.image) {
+        children.push(
+          window.FoodPrep.imageEl(step.image, {
+            sizes: "(max-width: 960px) 100vw, 60vw",
+            loading: "lazy",
+          })
+        );
+      }
+      if (step.caption) {
+        children.push(window.FoodPrep.el("p", { className: "caption", text: step.caption }));
+      }
+      return window.FoodPrep.el("li", { className: "step-card" }, children);
+    });
+
+    const mainChildren = [
+      window.FoodPrep.el("section", { className: "panel" }, storyChildren),
+      window.FoodPrep.el("section", { className: "stack-gap" }, [
+        window.FoodPrep.el("h2", { text: "Method" }),
+        window.FoodPrep.el("ol", { className: "step-list" }, steps),
+      ]),
+    ];
+
+    if (recipe.schedule) {
+      const rows = recipe.schedule.map((row) =>
+        window.FoodPrep.el("tr", {}, [
+          window.FoodPrep.el("td", { text: row.start }),
+          window.FoodPrep.el("td", { text: row.duration }),
+          window.FoodPrep.el("td", { text: row.task }),
+        ])
+      );
+      mainChildren.push(
+        window.FoodPrep.el("section", { className: "panel stack-gap" }, [
+          window.FoodPrep.el("h2", { text: "Schedule" }),
+          window.FoodPrep.el("table", { className: "schedule-table" }, [
+            window.FoodPrep.el("thead", {}, [
+              window.FoodPrep.el("tr", {}, [
+                window.FoodPrep.el("th", { text: "Start" }),
+                window.FoodPrep.el("th", { text: "Duration" }),
+                window.FoodPrep.el("th", { text: "Task" }),
+              ]),
+            ]),
+            window.FoodPrep.el("tbody", {}, rows),
+          ]),
+        ])
+      );
+    }
+
+    if (recipe.result) {
+      mainChildren.push(
+        window.FoodPrep.el("section", { className: "result-block" }, [
+          window.FoodPrep.el("h2", { text: "Result" }),
+          window.FoodPrep.imageEl(recipe.result.image, {
+            sizes: "(max-width: 960px) 100vw, 60vw",
+            loading: "lazy",
+          }),
+          window.FoodPrep.el("p", {
+            className: "caption",
+            text: recipe.result.caption,
+          }),
+        ])
+      );
+    }
+
+    window.FoodPrep.replaceChildren(root, [
+      window.FoodPrep.el("article", {}, [
+        hero,
+        window.FoodPrep.el("section", { className: "detail-layout wrap" }, [
+          aside,
+          window.FoodPrep.el("div", {}, mainChildren),
+        ]),
+      ]),
+    ]);
   }
 
   root.addEventListener("click", (event) => {
